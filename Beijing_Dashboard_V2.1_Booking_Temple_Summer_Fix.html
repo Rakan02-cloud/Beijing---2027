@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183153">
+<meta name="description" content="Beijing Travel Dashboard 2027 — 18–23 April 2027">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Beijing Travel Dashboard 2027</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#183153;--blue:#294d78;--gold:#c89b3c;--bg:#f5f7fa;--ink:#17202a;--muted:#697586}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(145deg,var(--navy),var(--blue));color:#fff;padding:27px 18px 22px;border-radius:0 0 24px 24px}
+h1{margin:0 0 5px;font-size:24px;letter-spacing:.1px}.sub{font-size:13px;opacity:.84}
+main{max-width:760px;margin:auto;padding:14px 15px 94px}
+.page{display:none}.page.on{display:block}
+h2{font-size:19px;margin:18px 4px 9px}h3{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #0001}
+.day{font-weight:800;font-size:17px;color:var(--navy)}
+.row{padding:10px 0;border-bottom:1px solid #edf0f3}.row:last-child{border:0}
+.time{font-weight:800;color:var(--navy)}
+.place{font-weight:750;color:var(--navy);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.place:after{content:" ↗";font-size:10px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:#287a55;font-size:11px;font-weight:700;margin:3px 3px 0 0}
+.tag.pending{background:#fff3dc;color:#946200}.tag.info{background:#edf3fa;color:#315b88}
+.muted{color:var(--muted);font-size:13px}
+.note{background:#fff7e6;padding:11px;border-radius:12px;color:#765c20;font-size:12px;margin:10px 0}
+.meal{background:#fffaf0;border-left:4px solid var(--gold);padding-left:11px}
+.transport{background:#f1f6fb;border-left:4px solid #315b88;padding-left:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.btn{border:0;border-radius:10px;padding:9px 11px;background:var(--navy);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.btn.secondary{background:#eaf0f6;color:var(--navy)}.btn.danger{background:#fff0f0;color:#a33}
+input[type=file]{display:none}
+.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:7px 2px calc(9px + env(safe-area-inset-bottom))}
+.tabs a{display:block;border:0;background:none;color:#687385;text-decoration:none;text-align:center;font-size:9px;font-weight:650;min-width:0;flex:1;cursor:pointer;padding:0 2px}
+.tabs a b{display:block;font-size:19px;line-height:1.2}.tabs a:focus,.tabs a:active{color:var(--navy)}
+/* Native anchor navigation: works even when inline JavaScript is unavailable. */
+body:has(.page:target) .page.on{display:none}
+.page:target{display:block!important}
+body:has(#home:target) .tabs a[href="#home"],body:has(#itinerary:target) .tabs a[href="#itinerary"],body:has(#booking:target) .tabs a[href="#booking"],body:has(#history:target) .tabs a[href="#history"],body:has(#todo:target) .tabs a[href="#todo"]{color:var(--navy)}
+.history-index{background:#eef4fa;border:1px solid #d7e2ee;border-radius:16px;padding:14px;margin:12px 0}
+.history-index h3{margin:0 0 9px;color:var(--navy);font-size:16px}
+.history-index .history-link{width:100%;display:block;text-align:left;border:0;cursor:pointer;font:inherit;padding:9px 10px;margin:5px 0;background:#fff;border-radius:10px;color:var(--navy);text-decoration:none;font-weight:750;font-size:13px}
+.history-index .history-link span{float:right}
+.history-card{scroll-margin-top:18px}.history-index{scroll-margin-top:18px}.history-card h3{margin-top:0;color:var(--navy)}.history-card h4{margin:14px 0 6px;color:var(--blue);font-size:14px}
+.history-card ul{padding-left:20px;margin-top:6px}.history-card li{margin:5px 0}
+.history-tip{background:#fffaf0;border-left:4px solid var(--gold);padding:10px 11px;border-radius:10px;font-size:12px;color:#765c20}
+.back-index{display:inline-block;border:0;cursor:pointer;font:inherit;margin-top:10px;padding:8px 10px;border-radius:10px;background:#eaf0f6;color:var(--navy);text-decoration:none;font-weight:750;font-size:12px}
+.timeline{border-left:3px solid var(--blue);padding-left:14px}.timeline .t{margin:0 0 12px}
+.timeline b{color:var(--navy)}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:#f7f9fc;border-radius:12px;padding:11px}.stat b{display:block;color:var(--navy);font-size:17px}
+.check{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #edf0f3;font-size:14px}
+.check:last-child{border:0}.check input{margin-top:4px;accent-color:var(--navy);width:17px;height:17px}
+.check.done span{text-decoration:line-through;color:#8993a1}
+.booking-item{padding:12px 0;border-bottom:1px solid #edf0f3}.booking-item:last-child{border:0}
+.booking-title{font-weight:750}.small{font-size:12px;color:var(--muted)}
+.doc-item{padding:13px 0;border-bottom:1px solid #edf0f3}
+.doc-item:last-child{border:0}
+.doc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.doc-title{font-weight:800;color:var(--navy)}
+.doc-status{font-size:11px;color:var(--muted);margin-top:3px}
+.doc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.doc-actions .btn{display:inline-flex;align-items:center;gap:5px}
+.temple-toggle{display:flex;gap:9px;align-items:flex-start;padding:11px;background:#f7f9fc;border-radius:12px;margin:10px 0}
+.temple-toggle input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
+
+a{overflow-wrap:anywhere}
+@media(min-width:650px){main{padding-top:20px}.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ 
+.history-detail{background:#fff;border-radius:12px;margin:7px 0;overflow:hidden;border:1px solid #e6ebf1}
+.history-detail summary{list-style:none;cursor:pointer;padding:13px 12px;color:var(--navy);font-weight:750;font-size:14px}
+.history-detail summary::-webkit-details-marker{display:none}
+.history-detail summary:after{content:"＋";float:right;color:var(--blue);font-weight:800}
+.history-detail[open] summary:after{content:"−"}
+.history-detail[open] summary{border-bottom:1px solid #edf0f3}
+.history-detail-body{padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="sub">TRIP DASHBOARD • V1.6</div>
+  <h1>🇨🇳 Beijing 2027</h1>
+  <div class="sub">18–23 April 2027 • 2 adults • Slow pace</div>
+</header>
+<main>
+<section class="page on" id="home">
+  <div class="note">🔵 Nama bergaris bawah + ↗ dapat ditekan untuk membuka Google Maps. Status <b>Rencana</b> berarti belum dipesan/terkonfirmasi.</div>
+  <h2>🏠 Travel Dashboard</h2>
+  <div class="card">
+    <div class="statgrid">
+      <div class="stat"><span class="small">Perjalanan</span><b>6 hari</b><span class="small">18–23 Apr</span></div>
+      <div class="stat"><span class="small">Full sightseeing</span><b>4 hari</b><span class="small">19–22 Apr</span></div>
+      <div class="stat"><span class="small">Peserta</span><b>2 adults</b><span class="small">Anda & istri</span></div>
+      <div class="stat"><span class="small">Hotel</span><b>4 malam</b><span class="small">18–22 Apr</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>✈️ Flight overview · Singapore Airlines</h3>
+    <div class="row"><b>Outbound · Minggu, 18 April</b><span class="tag">CGK → PEK</span>
+      <div><b class="time">11:00 → 23:00</b></div>
+      <div class="muted">SQ957 CGK–SIN (A350-900) · SQ806 SIN–PEK (B787-10)</div>
+    </div>
+    <div class="row"><b>Return · Jumat, 23 April</b><span class="tag">PEK → CGK</span>
+      <div><b class="time">00:05 → 13:25</b></div>
+      <div class="muted">SQ801 PEK–SIN (B787-10) · SQ958 SIN–CGK (A350-900)</div>
+    </div>
+    <div class="muted">Total tiket 2 dewasa: Rp13.566.400 · Economy Lite · Transit Singapore.</div>
+  </div>
+  <div class="card">
+    <h3>🏨 Hotel · kandidat utama</h3>
+    <div class="row"><b>Beijing Hyde Courtyard Hotel</b><span class="tag pending">Belum booking</span></div>
+    <div class="muted">No. 11 Shijia Hutong, Xicheng, Beijing · Check-in 18 Apr · Check-out 22 Apr · 4 malam.</div>
+    <p>Harga yang terlihat: <b>Rp3.489.072</b> total (±Rp872.268/malam), Superior Double Room 15 m².</p>
+    <div class="note">Masih perlu konfirmasi penerimaan tamu dengan paspor asing/Indonesia, late check-in setelah tiba PEK pukul 23:00, kebersihan kamar yang akan diberikan, penitipan koper 22 Apr, serta area outdoor untuk IQOS. Harga dan ketersediaan dapat berubah.</div>
+    <a class="place" href="https://www.google.com/maps/search/?api=1&query=Beijing+Hyde+Courtyard+Hotel+No.+11+Shijia+Hutong+Beijing">Lokasi hotel</a>
+  </div>
+  <div class="card">
+    <h3>🧭 Empat destinasi utama</h3>
+    <div class="row">🏯 <a class="place" href="https://www.google.com/maps/search/?api=1&query=The+Palace+Museum+Forbidden+City+Beijing">Forbidden City / Palace Museum</a><span class="tag">21 Apr</span></div>
+    <div class="row">🌿 <a class="place" href="https://www.google.com/maps/search/?api=1&query=Summer+Palace+Beijing">Summer Palace</a><span class="tag">22 Apr</span></div>
+    <div class="row">⛩️ <a class="place" href="https://www.google.com/maps/search/?api=1&query=Temple+of+Heaven+Beijing">Temple of Heaven</a><span class="tag">20 Apr</span></div>
+    <div class="row">🧱 <a class="place" href="https://www.google.com/maps/search/?api=1&query=Mutianyu+Great+Wall+Beijing">Mutianyu Great Wall</a><span class="tag">19 Apr</span></div>
+  </div>
+  <div class="card">
+    <h3>🔗 Situs resmi atraksi</h3>
+    <div class="row"><a class="place" href="https://intl.dpm.org.cn/visit">Palace Museum / Forbidden City</a></div>
+    <div class="row"><a class="place" href="https://tiantanpark.cn/en/index.html">Temple of Heaven</a></div>
+    <div class="row"><a class="place" href="https://english.beijing.gov.cn/specials/parktours/guidevisitors/summerpalace/">Summer Palace</a></div>
+    <div class="row"><a class="place" href="https://en.mutianyugreatwall.com/">Mutianyu Great Wall</a></div>
+  </div>
+  <div class="card">
+    <h3>☕ Ritme perjalanan</h3>
+    <p>Slow pace, tidak mengejar terlalu banyak tempat. Sisakan waktu untuk café outdoor, taman, makanan lokal, camilan dan souvenir ringan. Area merokok/IQOS hanya digunakan di tempat yang secara resmi mengizinkan.</p>
+  </div>
+</section>
+
+<section class="page" id="itinerary">
+<h2>📅 Itinerary Detail</h2>
+<div class="note">Rencana awal disusun berdasarkan hari kunjungan. Forbidden City dijadwalkan Rabu karena Palace Museum umumnya tutup setiap Senin; jam operasional dan aturan 2027 wajib dicek ulang mendekati perjalanan.</div>
+<div class="card">
+  <div class="day">18 Apr · Minggu — Jakarta → Beijing</div>
+  <div class="row"><span class="time">11:00</span> ✈️ Berangkat CGK · SQ957 ke Singapore.</div>
+  <div class="row"><span class="time">Transit</span> ✈️ Singapore Changi · lanjut SQ806 ke Beijing.</div>
+  <div class="row"><span class="time">23:00</span> 🛬 Tiba Beijing Capital Airport (PEK).</div>
+  <div class="row transport"><b>PEK → hotel</b><br><span class="muted">Setelah imigrasi dan bagasi, gunakan taxi resmi/ride-hailing ke hotel. Estimasi waktu dan tarif perlu dicek sesuai kondisi malam itu. Check-in hotel; istirahat.</span></div>
+</div>
+<div class="card">
+  <div class="day">19 Apr · Senin — Temple of Heaven</div>
+  <div class="row"><span class="time">08:30</span> 🌤️ Sarapan santai dan berangkat.</div>
+  <div class="row"><span class="time">09:30–12:00</span> ⛩️ <a class="place" href="https://www.google.com/maps/search/?api=1&query=Temple+of+Heaven+Beijing">Temple of Heaven (Tiantan)</a><br><span class="muted">Fokus pada Hall of Prayer for Good Harvests, Imperial Vault of Heaven, Echo Wall dan Circular Mound Altar. Area taman luas; pilih rute inti agar tidak terlalu melelahkan.</span></div>
+  <div class="row meal"><b>12:00–13:30 · Lunch</b><br><span class="muted">Cari restoran di sekitar Tiantan atau kembali ke pusat kota. Pilih menu sederhana dan cek bahan/halal bila diperlukan.</span></div>
+  <div class="row"><span class="time">14:00–16:00</span> 🌳 Waktu santai di area taman, foto, tea/coffee break. Tidak perlu menambah objek besar.</div>
+  <div class="row"><span class="time">Sore</span> 🚕 Kembali hotel, istirahat dan makan malam dekat Qianmen/Dashilan.</div>
+  <div class="note">Bangunan utama Temple of Heaven (Hall of Prayer, Echo Wall dan Circular Mound Altar) tutup Senin. Pada jadwal puncak saat ini, taman 06:00–22:00 dan bangunan utama 08:00–18:00 Selasa–Minggu. Jam buka dan tarif 2027 wajib dicek ulang.</div>
+</div>
+<div class="card">
+  <div class="day">20 Apr · Selasa — Mutianyu Great Wall</div>
+  <div class="row"><span class="time">06:45–07:00</span> 🚗 Berangkat dari hotel dengan private car/driver atau shuttle yang sudah dipesan.</div>
+  <div class="row"><span class="time">09:00–13:00</span> 🧱 <a class="place" href="https://www.google.com/maps/search/?api=1&query=Mutianyu+Great+Wall+Beijing">Mutianyu Great Wall</a><br><span class="muted">Pilih naik cable car dan turun dengan cable car atau opsi lain sesuai kondisi. Jangan memaksakan trekking panjang; fokus menikmati panorama dan bagian tembok yang nyaman.</span></div>
+  <div class="row meal"><b>13:00–14:00 · Lunch</b><br><span class="muted">Makan di area Mutianyu atau restoran lokal dalam perjalanan kembali.</span></div>
+  <div class="row"><span class="time">14:00–17:00</span> 🚗 Kembali ke Beijing. Waktu perjalanan tergantung lalu lintas.</div>
+  <div class="row"><span class="time">Sore/malam</span> ☕ Istirahat, café santai dan makan malam. Tidak ada agenda tambahan.</div>
+  <div class="note">Mutianyu buka pada hari Senin menurut jadwal operasional normal yang dipublikasikan. Transport pulang-pergi, tiket masuk, shuttle internal dan cable car belum dipesan; cek jadwal 2027 sebelum membeli.</div>
+</div>
+<div class="card">
+  <div class="day">21 Apr · Rabu — Forbidden City</div>
+  <div class="row"><span class="time">08:00</span> 🍳 Sarapan dan menuju area Tian’anmen / Meridian Gate.</div>
+  <div class="row"><span class="time">09:00–13:00</span> 🏯 <a class="place" href="https://www.google.com/maps/search/?api=1&query=The+Palace+Museum+Forbidden+City+Beijing">Forbidden City (Palace Museum)</a><br><span class="muted">Rute inti dari Meridian Gate menuju Hall of Supreme Harmony, Hall of Central Harmony, Hall of Preserving Harmony, Inner Court dan Imperial Garden. Sisakan waktu untuk museum/galeri yang dibuka.</span></div>
+  <div class="row meal"><b>13:00–14:00 · Lunch / break</b><br><span class="muted">Makan dan istirahat setelah area istana.</span></div>
+  <div class="row"><span class="time">14:00–16:00</span> 🏛️ Lanjut bagian yang dipilih atau berjalan santai di luar kompleks. Jingshan Park boleh menjadi opsi jika masih bertenaga, bukan kewajiban.</div>
+  <div class="row"><span class="time">Sore</span> 🚕 Kembali hotel, istirahat dan makan malam.</div>
+  <div class="note">Palace Museum buka Selasa–Minggu; periode April–Oktober saat ini 08:30–17:00, last entry 16:00. Tidak menjual tiket pada hari kunjungan; pengunjung asing diminta mengisi nomor paspor saat reservasi online. Jadwal rilis tiket dan prosedur 2027 perlu diverifikasi mendekati tanggal kunjungan.</div>
+</div>
+<div class="card">
+  <div class="day">22 Apr · Kamis — Summer Palace · Check-out · PEK</div>
+  <div class="row"><span class="time">Pagi</span> 🧳 Check-out hotel. Titip koper di hotel hanya jika sudah dikonfirmasi.</div>
+  <div class="row"><span class="time">08:30–13:00</span> 🌿 <a class="place" href="https://www.google.com/maps/search/?api=1&query=Summer+Palace+Beijing">Summer Palace (Yiheyuan)</a><br><span class="muted">Fokus pada Long Corridor, Kunming Lake, Marble Boat dari luar, area Longevity Hill dan pemandangan kompleks. Pilih beberapa bagian utama; area sangat luas.</span></div>
+  <div class="row meal"><b>13:00–14:00 · Lunch</b><br><span class="muted">Makan siang di sekitar Summer Palace atau dalam perjalanan kembali.</span></div>
+  <div class="row"><span class="time">15:00–17:30</span> 🏨 Kembali ke hotel, ambil koper, istirahat/coffee break bila waktu memungkinkan.</div>
+  <div class="row transport"><b>Hotel → Beijing Capital Airport (PEK)</b><br><span class="muted">Target tiba di bandara sekitar 21:00 untuk penerbangan internasional 00:05. Waktu berangkat dari hotel ditentukan setelah lokasi hotel final dan kondisi transport diperiksa.</span></div>
+  <div class="row"><span class="time">23 Apr · 00:05</span> ✈️ SQ801 PEK → Singapore → SQ958 ke Jakarta.</div>
+  <div class="note">Jangan mengandalkan late checkout tanpa konfirmasi. Pastikan hotel menyediakan luggage storage setelah checkout dan konfirmasi jam layanan.</div>
+</div>
+
+
+<div class="card" id="itinerary-ticket-uploads">
+  <h3>🎟️ Tiket Atraksi · Upload & Voucher</h3>
+  <div class="muted">Simpan tiket atraksi di sini. Setiap dokumen dapat di-upload, dilihat, atau dihapus.</div>
+  <div id="itineraryAttractionDocs">
+    <div class="doc-item">
+      <div class="doc-head"><div><div class="doc-title">🏯 Forbidden City</div><div class="doc-status">Tiket / konfirmasi reservasi</div></div><span class="tag pending" id="status-itinerary-forbidden">Belum ada file</span></div>
+      <div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('itinerary-forbidden',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('itinerary-forbidden')">👁 View</button><button class="btn danger" onclick="deleteDoc('itinerary-forbidden')">Hapus</button></div><div class="small" id="name-itinerary-forbidden"></div>
+    </div>
+    <div class="doc-item">
+      <div class="doc-head"><div><div class="doc-title">⛩️ Temple of Heaven</div><div class="doc-status">Tiket / konfirmasi reservasi (jika diperlukan)</div></div><span class="tag pending" id="status-itinerary-temple">Belum ada file</span></div>
+      <div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('itinerary-temple',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('itinerary-temple')">👁 View</button><button class="btn danger" onclick="deleteDoc('itinerary-temple')">Hapus</button></div><div class="small" id="name-itinerary-temple"></div>
+    </div>
+    <div class="doc-item">
+      <div class="doc-head"><div><div class="doc-title">🌿 Summer Palace</div><div class="doc-status">Tiket / konfirmasi reservasi</div></div><span class="tag pending" id="status-itinerary-summer">Belum ada file</span></div>
+      <div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('itinerary-summer',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('itinerary-summer')">👁 View</button><button class="btn danger" onclick="deleteDoc('itinerary-summer')">Hapus</button></div><div class="small" id="name-itinerary-summer"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="page" id="booking">
+<h2>🎟️ Booking & Voucher</h2>
+<div class="note">Setiap dokumen memiliki tombol Upload, Lihat, dan Hapus. File disimpan di penyimpanan browser perangkat ini (IndexedDB), bukan otomatis tersinkron ke iPhone/MacBook lain. Simpan salinan voucher di iCloud/Files atau tempat lain juga.</div>
+<div class="card">
+  <h3>📂 Dokumen utama</h3>
+  <div class="muted">Slot khusus untuk dokumen perjalanan masing-masing penumpang dan tiket atraksi.</div>
+  <div id="docBooks"><div class="doc-item"><div class="doc-head"><div><div class="doc-title">✈️ Tiket pesawat — MKZ</div><div class="doc-status">E-ticket / itinerary penumpang MKZ</div></div><span class="tag pending" id="status-ticket-mkz">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('ticket-mkz',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('ticket-mkz')">👁 View</button><button class="btn danger" onclick="deleteDoc('ticket-mkz')">Hapus</button></div><div class="small" id="name-ticket-mkz"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">✈️ Tiket pesawat — HU</div><div class="doc-status">E-ticket / itinerary penumpang HU</div></div><span class="tag pending" id="status-ticket-hu">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('ticket-hu',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('ticket-hu')">👁 View</button><button class="btn danger" onclick="deleteDoc('ticket-hu')">Hapus</button></div><div class="small" id="name-ticket-hu"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">🛂 Visa — MKZ</div><div class="doc-status">Visa atau dokumen persetujuan perjalanan MKZ</div></div><span class="tag pending" id="status-visa-mkz">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('visa-mkz',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('visa-mkz')">👁 View</button><button class="btn danger" onclick="deleteDoc('visa-mkz')">Hapus</button></div><div class="small" id="name-visa-mkz"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">🛂 Visa — HU</div><div class="doc-status">Visa atau dokumen persetujuan perjalanan HU</div></div><span class="tag pending" id="status-visa-hu">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('visa-hu',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('visa-hu')">👁 View</button><button class="btn danger" onclick="deleteDoc('visa-hu')">Hapus</button></div><div class="small" id="name-visa-hu"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">🏨 Voucher hotel Beijing</div><div class="doc-status">Konfirmasi hotel 18–22 April 2027</div></div><span class="tag pending" id="status-hotel-voucher">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('hotel-voucher',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('hotel-voucher')">👁 View</button><button class="btn danger" onclick="deleteDoc('hotel-voucher')">Hapus</button></div><div class="small" id="name-hotel-voucher"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">🏯 Tiket Forbidden City</div><div class="doc-status">Tiket masuk / konfirmasi reservasi</div></div><span class="tag pending" id="status-forbidden-ticket">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('forbidden-ticket',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('forbidden-ticket')">👁 View</button><button class="btn danger" onclick="deleteDoc('forbidden-ticket')">Hapus</button></div><div class="small" id="name-forbidden-ticket"></div></div><div class="doc-item"><div class="doc-head"><div><div class="doc-title">🧱 Tiket tour Mutianyu</div><div class="doc-status">Voucher group tour dan rincian paket</div></div><span class="tag pending" id="status-mutianyu-ticket">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('mutianyu-ticket',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('mutianyu-ticket')">👁 View</button><button class="btn danger" onclick="deleteDoc('mutianyu-ticket')">Hapus</button></div><div class="small" id="name-mutianyu-ticket"></div></div>
+<div class="doc-item"><div class="doc-head"><div><div class="doc-title">⛩️ Tiket Temple of Heaven</div><div class="doc-status">Tiket masuk / konfirmasi reservasi (jika diperlukan)</div></div><span class="tag pending" id="status-temple-ticket">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('temple-ticket',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('temple-ticket')">👁 View</button><button class="btn danger" onclick="deleteDoc('temple-ticket')">Hapus</button></div><div class="small" id="name-temple-ticket"></div></div>
+<div class="doc-item"><div class="doc-head"><div><div class="doc-title">🌿 Tiket Summer Palace</div><div class="doc-status">Tiket masuk / konfirmasi reservasi</div></div><span class="tag pending" id="status-summer-ticket">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('summer-ticket',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('summer-ticket')">👁 View</button><button class="btn danger" onclick="deleteDoc('summer-ticket')">Hapus</button></div><div class="small" id="name-summer-ticket"></div></div></div>
+
+</div>
+<div class="card">
+  <h3>🧾 Booking & kebutuhan lainnya</h3>
+  <div id="books"></div>
+</div>
+</section>
+
+<section class="page" id="history">
+<h2>📚 History — Beijing & Destinasi</h2>
+<div class="note">Viv, ketuk salah satu judul di bawah untuk membuka penjelasan lengkapnya. Ketuk lagi untuk menutup. Cara ini memakai fitur bawaan browser, jadi tidak bergantung pada tombol JavaScript atau perpindahan halaman.</div>
+<div class="history-index" id="history-index">
+<h3>🧭 Index History</h3>
+<details class="history-detail"><summary>🕰️ Timeline sejarah Beijing & Tiongkok</summary><div class="history-detail-body">
+<div class="timeline">
+<p class="t"><b>Abad ke-13 — Dinasti Yuan</b><br><span class="muted">Kubilai Khan menjadikan Dadu (kawasan Beijing sekarang) sebagai ibu kota Dinasti Yuan. Tata kota kekaisaran kemudian memengaruhi perkembangan Beijing.</span></p>
+<p class="t"><b>1368 — Dinasti Ming</b><br><span class="muted">Dinasti Ming menggantikan Yuan. Beijing kembali berkembang sebagai pusat kekuasaan utara; pembangunan kompleks istana kekaisaran dimulai pada awal abad ke-15.</span></p>
+<p class="t"><b>1420 — Istana kekaisaran Ming</b><br><span class="muted">Kompleks istana di Beijing selesai pada masa Kaisar Yongle dan menjadi pusat pemerintahan kekaisaran.</span></p>
+<p class="t"><b>1644 — Dinasti Qing</b><br><span class="muted">Dinasti Qing mengambil alih Beijing dan menggunakan Forbidden City sebagai pusat pemerintahan hingga berakhirnya monarki.</span></p>
+<p class="t"><b>1911–1912 — Akhir kekaisaran</b><br><span class="muted">Revolusi Xinhai mengakhiri pemerintahan kekaisaran; kaisar terakhir kemudian meninggalkan kehidupan istana.</span></p>
+<p class="t"><b>1925 — Palace Museum</b><br><span class="muted">Bekas kompleks istana dibuka sebagai museum publik, memungkinkan masyarakat melihat koleksi dan bangunan kekaisaran.</span></p>
+<p class="t"><b>1949 — Republik Rakyat Tiongkok</b><br><span class="muted">Beijing menjadi ibu kota Republik Rakyat Tiongkok.</span></p>
+</div>
+<div class="history-tip"><b>Kunci membaca Beijing:</b> Forbidden City menunjukkan pusat kekuasaan, Temple of Heaven memperlihatkan ritual legitimasi kaisar, Summer Palace menggambarkan kehidupan istana dan taman kekaisaran, sedangkan Great Wall memperlihatkan strategi pertahanan perbatasan.</div>
+
+</div></details><details class="history-detail"><summary>🏯 Forbidden City — Kota Terlarang</summary><div class="history-detail-body">
+<h4>📜 Cerita singkat</h4>
+<p>Forbidden City (Gugong) dibangun pada awal abad ke-15 atas perintah Kaisar Yongle dari Dinasti Ming. Kompleks ini menjadi kediaman kaisar dan pusat pemerintahan selama Dinasti Ming dan Qing. Nama “Kota Terlarang” merujuk pada akses yang dahulu sangat dibatasi bagi masyarakat umum.</p>
+<p>Kompleks istana disusun pada sumbu utara–selatan yang kuat. Area luar digunakan untuk upacara negara, sedangkan area dalam menjadi ruang kehidupan keluarga kekaisaran. Susunan halaman, gerbang, aula, dan warna bangunan menyampaikan hierarki serta kosmologi politik kekaisaran.</p>
+<h4>👀 Wajib lihat</h4>
+<ul><li><b>Meridian Gate (Wumen):</b> gerbang utama masuk dari selatan.</li><li><b>Hall of Supreme Harmony:</b> aula upacara paling monumental; perhatikan platform bertingkat dan skala halaman.</li><li><b>Hall of Central Harmony & Hall of Preserving Harmony:</b> rangkaian aula utama pada sumbu pusat.</li><li><b>Palace of Heavenly Purity dan area Inner Court:</b> ruang kehidupan dan pemerintahan internal kekaisaran.</li><li><b>Imperial Garden:</b> taman di ujung utara kompleks dengan batu, paviliun dan pohon tua.</li></ul>
+<h4>🔎 Cara membaca</h4>
+<p>Amati sumbu pusat, jumlah halaman, gerbang berlapis, warna kuning pada atap, serta perbedaan ruang upacara dan ruang privat. Ini bukan hanya istana, tetapi representasi tatanan politik dan kosmologi kekaisaran.</p>
+<div class="history-tip"><b>Kalimat pengingat:</b> “Forbidden City adalah pusat politik dan simbol tatanan kekaisaran Ming–Qing selama hampir lima abad.”</div>
+
+</div></details><details class="history-detail"><summary>🌿 Summer Palace — Istana Musim Panas</summary><div class="history-detail-body">
+<h4>📜 Cerita singkat</h4>
+<p>Summer Palace (Yiheyuan) merupakan kompleks taman kekaisaran yang berkembang dari taman danau serta bukit di barat laut Beijing. Kawasan ini memiliki sejarah panjang, termasuk pembangunan besar pada masa Dinasti Qing. Pada abad ke-18, Kaisar Qianlong memperluas dan menata kawasan tersebut; kompleks kemudian mengalami kerusakan pada abad ke-19 dan dibangun kembali pada masa Qing.</p>
+<p>Summer Palace sering dikaitkan dengan Permaisuri Janda Cixi karena restorasi besar pada akhir abad ke-19. Danau Kunming dan Longevity Hill menjadi dua unsur lanskap utama yang menggabungkan alam, arsitektur, dan simbolisme taman kekaisaran.</p>
+<h4>👀 Wajib lihat</h4>
+<ul><li><b>Long Corridor:</b> koridor panjang dengan lukisan dekoratif pada balok dan langit-langit.</li><li><b>Kunming Lake:</b> lanskap air luas yang menjadi pusat komposisi taman.</li><li><b>Longevity Hill:</b> area paviliun dan bangunan di lereng bukit; pilih jalur sesuai stamina.</li><li><b>Seventeen-Arch Bridge:</b> jembatan batu terkenal di kawasan danau.</li><li><b>Marble Boat:</b> struktur dekoratif tepi danau dari periode Qing.</li></ul>
+<h4>🔎 Cara membaca</h4>
+<p>Perhatikan bagaimana bukit, danau, koridor, paviliun dan jembatan disusun untuk menciptakan pemandangan berlapis. Kompleks ini adalah lanskap buatan yang meniru dan merangkum keindahan alam.</p>
+<div class="history-tip"><b>Kalimat pengingat:</b> “Summer Palace adalah lanskap kekaisaran Qing yang menyatukan danau, bukit, arsitektur, dan simbolisme taman.”</div>
+
+</div></details><details class="history-detail"><summary>⛩️ Temple of Heaven — Kuil Langit</summary><div class="history-detail-body">
+<h4>📜 Cerita singkat</h4>
+<p>Temple of Heaven (Tiantan) dibangun pada awal abad ke-15 pada masa Dinasti Ming. Kaisar datang ke sini untuk melakukan ritual tahunan, memohon panen baik dan menunjukkan hubungan sakral antara penguasa, langit, dan kesejahteraan negeri. Kompleks kemudian digunakan oleh kaisar Dinasti Qing.</p>
+<p>Dalam kosmologi kekaisaran Tiongkok, kaisar memiliki peran sebagai penghubung antara langit dan bumi. Ritual di Tiantan bukan sekadar kegiatan keagamaan pribadi, tetapi bagian dari legitimasi dan tanggung jawab politik kaisar.</p>
+<h4>👀 Wajib lihat</h4>
+<ul><li><b>Hall of Prayer for Good Harvests:</b> aula bundar ikonik dengan atap bertingkat.</li><li><b>Imperial Vault of Heaven:</b> bangunan bundar yang terhubung dengan Echo Wall.</li><li><b>Echo Wall:</b> dinding melingkar dengan sifat pantulan suara.</li><li><b>Circular Mound Altar:</b> altar terbuka untuk ritual kepada langit.</li><li><b>Axis dan geometri:</b> amati hubungan bentuk bundar, angka, arah dan susunan halaman.</li></ul>
+<h4>🔎 Cara membaca</h4>
+<p>Perhatikan simbolisme lingkaran dan angka, susunan bertingkat, serta orientasi utara–selatan. Bangunan dan ritualnya menyampaikan pandangan kosmologis tentang hubungan langit, bumi, kaisar, dan masyarakat.</p>
+<div class="history-tip"><b>Kalimat pengingat:</b> “Temple of Heaven adalah panggung ritual negara tempat kaisar memohon panen dan menegaskan mandat kekuasaannya.”</div>
+
+</div></details><details class="history-detail"><summary>🧱 Mutianyu Great Wall — Tembok Besar</summary><div class="history-detail-body">
+<h4>📜 Cerita singkat</h4>
+<p>Mutianyu merupakan bagian Tembok Besar di utara Beijing. Bentuk pertahanan yang terlihat sekarang terutama berasal dari pembangunan dan penguatan pada masa Dinasti Ming, meskipun sejarah sistem tembok dan benteng di Tiongkok jauh lebih tua. Mutianyu berfungsi sebagai bagian dari jaringan pertahanan utara dengan menara pengawas dan jalur tembok mengikuti punggung pegunungan.</p>
+<p>Tembok Besar bukan satu garis yang dibangun sekaligus oleh satu kaisar. Ia merupakan jaringan pertahanan yang dibangun, diperbaiki, dan disambungkan dalam periode yang berbeda. Bagian Mutianyu dikenal dengan pemandangan pegunungan dan menara pengawas yang rapat.</p>
+<h4>👀 Wajib lihat</h4>
+<ul><li><b>Watchtowers:</b> perhatikan jarak dan bentuk menara pengawas.</li><li><b>Kontur tembok:</b> lihat bagaimana tembok mengikuti punggung bukit dan medan pegunungan.</li><li><b>Panorama pegunungan:</b> pilih titik berhenti untuk foto dan istirahat.</li><li><b>Jalur naik-turun:</b> ada tangga curam; gunakan alas kaki nyaman dan sesuaikan rute dengan stamina.</li></ul>
+<h4>🔎 Cara membaca</h4>
+<p>Bayangkan fungsi pengawasan dan komunikasi antarmenara, bukan hanya tembok sebagai penghalang fisik. Perhatikan posisi menara, garis pandang dan medan yang membuat pertahanan lebih efektif.</p>
+<div class="history-tip"><b>Kalimat pengingat:</b> “Mutianyu adalah bagian sistem pertahanan Ming yang mengikuti punggung pegunungan di utara Beijing.”</div>
+
+</div></details>
+</div>
+</section>
+
+<section class="page" id="todo">
+<h2>☑️ To Do</h2>
+<div class="card">
+  <h3>Dokumen & perjalanan</h3>
+  <div id="todo-list"></div>
+</div>
+<div class="card">
+  <h3>Hotel & kenyamanan</h3>
+  <div id="todo-hotel"></div>
+</div>
+<div class="card">
+  <h3>Final preparation</h3>
+  <div id="todo-final"></div>
+</div>
+<div class="note">Checklist tersimpan di browser perangkat ini. Untuk sinkron antarperangkat, gunakan backup/export bila fitur ditambahkan pada versi berikutnya.</div>
+</section>
+</main>
+<nav class="tabs" aria-label="Navigasi dashboard">
+<a href="#home"><b>⌂</b>Home</a>
+<a href="#itinerary"><b>▤</b>Itinerary</a>
+<a href="#booking"><b>🎟</b>Booking</a>
+<a href="#history"><b>📚</b>History</a>
+<a href="#todo"><b>☑</b>To Do</a>
+</nav>
+<script>
+const books=[
+"✈️ Singapore Airlines CGK → PEK · 18 Apr 2027 · SQ957 + SQ806",
+"✈️ Singapore Airlines PEK → CGK · 23 Apr 2027 · SQ801 + SQ958",
+"🏨 Hotel Beijing · 18–22 Apr · Beijing Hyde Courtyard (kandidat, belum booking)",
+"🏯 Forbidden City / Palace Museum · 21 Apr · tiket 2 dewasa",
+"🌿 Summer Palace · 22 Apr · tiket 2 dewasa",
+"⛩️ Temple of Heaven · 19 Apr · tiket 2 dewasa",
+"🧱 Mutianyu Great Wall · 20 Apr · tiket masuk + cable car (opsi)",
+"🚗 Transport PEK → hotel · 18 Apr malam",
+"🚗 Transport hotel → PEK · 22 Apr malam",
+"🚙 Transport pulang-pergi Mutianyu · 20 Apr",
+"📶 eSIM / roaming China · 18–23 Apr",
+"🛡️ Travel insurance · Beijing 2027",
+"☕ Daftar café outdoor & tempat duduk santai",
+"🍜 Daftar restoran, camilan & souvenir sekitar hotel"
+];
+const dbName="beijing-2027-v1";
+function odb(){return new Promise((a,b)=>{let r=indexedDB.open(dbName,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("v"))r.result.createObjectStore("v")};r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)})}
+async function put(i,f){let d=await odb();return new Promise((a,b)=>{let t=d.transaction("v","readwrite");t.objectStore("v").put(f,String(i));t.oncomplete=a;t.onerror=()=>b(t.error)})}
+async function get(i){let d=await odb();return new Promise((a,b)=>{let r=d.transaction("v").objectStore("v").get(String(i));r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)})}
+async function del(i){let d=await odb();let t=d.transaction("v","readwrite");t.objectStore("v").delete(String(i));t.oncomplete=render}
+const documentSlots=[
+  {id:"ticket-mkz",title:"✈️ Tiket pesawat — MKZ",hint:"E-ticket / itinerary penumpang MKZ"},
+  {id:"ticket-hu",title:"✈️ Tiket pesawat — HU",hint:"E-ticket / itinerary penumpang HU"},
+  {id:"visa-mkz",title:"🛂 Visa — MKZ",hint:"Visa atau dokumen persetujuan perjalanan MKZ"},
+  {id:"visa-hu",title:"🛂 Visa — HU",hint:"Visa atau dokumen persetujuan perjalanan HU"},
+  {id:"hotel-voucher",title:"🏨 Voucher hotel Beijing",hint:"Konfirmasi hotel 18–22 April 2027"},
+  {id:"forbidden-ticket",title:"🏯 Tiket Forbidden City",hint:"Tiket masuk / konfirmasi reservasi"},
+  {id:"mutianyu-ticket",title:"🧱 Tiket tour Mutianyu",hint:"Voucher group tour dan rincian paket"},
+  {id:"temple-ticket",title:"⛩️ Tiket Temple of Heaven",hint:"Tiket masuk / konfirmasi reservasi (jika diperlukan)"},
+  {id:"summer-ticket",title:"🌿 Tiket Summer Palace",hint:"Tiket masuk / konfirmasi reservasi"}
+];
+function renderDocs(){
+  const slots=documentSlots;
+  const host=document.getElementById("docBooks");
+  if(!host)return;
+  host.innerHTML=slots.map(x=>`<div class="doc-item"><div class="doc-head"><div><div class="doc-title">${x.title}</div><div class="doc-status">${x.hint}</div></div><span class="tag pending" id="status-${x.id}">Belum ada file</span></div><div class="doc-actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="uploadDoc('${x.id}',this.files[0])"></label><button class="btn secondary" onclick="viewDoc('${x.id}')">👁 View</button><button class="btn danger" onclick="deleteDoc('${x.id}')">Hapus</button></div><div class="small" id="name-${x.id}"></div></div>`).join("");
+  slots.forEach(async x=>{const f=await get("doc-"+x.id);const badge=document.getElementById("status-"+x.id);const name=document.getElementById("name-"+x.id);if(f&&badge&&name){badge.textContent="Tersimpan";badge.className="tag";name.textContent="📎 "+f.name}else if(name){name.textContent=""}});
+}
+
+
+async function renderItineraryAttractionDocs(){
+  const slots=[
+    ["itinerary-forbidden","status-itinerary-forbidden","name-itinerary-forbidden"],
+    ["itinerary-temple","status-itinerary-temple","name-itinerary-temple"],
+    ["itinerary-summer","status-itinerary-summer","name-itinerary-summer"]
+  ];
+  for(const [id,badgeId,nameId] of slots){
+    const f=await get("doc-"+id);
+    const badge=document.getElementById(badgeId), name=document.getElementById(nameId);
+    if(!badge||!name) continue;
+    if(f){badge.textContent="Tersimpan";badge.className="tag";name.textContent="📎 "+f.name;}
+    else{badge.textContent="Belum ada file";badge.className="tag pending";name.textContent="";}
+  }
+}
+
+async function uploadDoc(id,file){if(!file)return;await put("doc-"+id,file);renderDocs();renderItineraryAttractionDocs();alert("Dokumen tersimpan 👍")}
+async function viewDoc(id){const f=await get("doc-"+id);if(!f){alert("Belum ada dokumen yang diunggah.");return}const url=URL.createObjectURL(f);const w=window.open(url,"_blank");if(!w){const a=document.createElement("a");a.href=url;a.download=f.name;a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}
+async function deleteDoc(id){const f=await get("doc-"+id);if(!f){alert("Belum ada dokumen untuk dihapus.");return}if(!confirm("Hapus dokumen "+f.name+"?"))return;await del("doc-"+id);renderDocs();renderItineraryAttractionDocs()}
+function render(){document.getElementById("books").innerHTML=books.map((s,i)=>`<div class="booking-item"><div class="booking-title">${s}</div><div class="actions"><label class="btn">📎 Upload<input type="file" accept=".pdf,image/*" onchange="up(${i},this.files[0])"></label><button class="btn secondary" onclick="viewFile(${i})">👁 Lihat</button><button class="btn danger" onclick="del(${i})">Hapus</button></div><div id="s${i}" class="small"></div></div>`).join("");books.forEach(async(_,i)=>{let f=await get(i);let el=document.getElementById("s"+i);if(el&&f)el.textContent="📎 "+f.name})}
+async function up(i,f){if(!f)return;await put(i,f);render();alert("Voucher tersimpan 👍")}
+async function viewFile(i){let f=await get(i);if(!f){alert("Belum ada voucher.");return}let u=URL.createObjectURL(f);let w=window.open(u,"_blank");if(!w){let a=document.createElement("a");a.href=u;a.download=f.name;a.click()}}
+const todoGroups={
+"todo-list":["Cek masa berlaku paspor dan dokumen perjalanan","Simpan e-ticket Singapore Airlines offline","Pastikan aturan transit Singapore dan bagasi Economy Lite","Siapkan eSIM/roaming dan akses internet di China","Siapkan aplikasi peta/terjemahan dan alamat hotel dalam bahasa Mandarin"],
+"todo-hotel":["Konfirmasi hotel menerima tamu dengan paspor Indonesia","Konfirmasi late check-in pada 18 Apr setelah tiba pukul 23:00","Konfirmasi kamar bersih, bebas bau lembap dan sprei bersih","Konfirmasi courtyard / outdoor smoking area dan aturan IQOS","Konfirmasi penitipan koper setelah checkout 22 April","Booking hotel setelah seluruh syarat cocok"],
+"todo-final":["Pesan tiket Forbidden City melalui kanal resmi","Cek jam buka dan tiket Summer Palace","Cek tiket Temple of Heaven","Pilih transport Mutianyu dan tiket cable car","Konfirmasi transport PEK–hotel dan hotel–PEK","Shortlist café outdoor, restoran, snack dan souvenir","Atur uang tunai / pembayaran digital","Packing dan cek prakiraan cuaca"]
+};
+function renderTodos(){Object.entries(todoGroups).forEach(([id,items])=>{const el=document.getElementById(id);el.innerHTML=items.map((s,i)=>{const k=id+"-"+i;const v=localStorage.getItem("bjtodo-"+k)==="1";return `<label class="check ${v?"done":""}"><input type="checkbox" ${v?"checked":""} onchange="toggleTodo('${k}',this.checked)"><span>${s}</span></label>`}).join("")})}
+function toggleTodo(k,v){localStorage.setItem("bjtodo-"+k,v?"1":"0");renderTodos()}
+
+function jumpHistory(targetId){
+  const historyPage=document.getElementById("history");
+  const target=document.getElementById(targetId);
+  if(!historyPage||!target)return;
+  document.querySelectorAll(".page").forEach(page=>page.classList.remove("on"));
+  historyPage.classList.add("on");
+  document.querySelectorAll(".tabs button").forEach(button=>button.classList.remove("on"));
+  const historyButton=Array.from(document.querySelectorAll(".tabs button")).find(button=>button.textContent.toLowerCase().includes("history"));
+  if(historyButton)historyButton.classList.add("on");
+  requestAnimationFrame(()=>{
+    const root=document.scrollingElement||document.documentElement;
+    const y=target.getBoundingClientRect().top+(window.pageYOffset||root.scrollTop||0)-12;
+    if(typeof root.scrollTo==="function")root.scrollTo({top:y,behavior:"smooth"});
+    else window.scrollTo(0,y);
+    setTimeout(()=>{
+      const actual=target.getBoundingClientRect().top;
+      if(actual>80||actual<0){
+        const correction=(window.pageYOffset||root.scrollTop||0)+actual-12;
+        window.scrollTo(0,correction);
+      }
+    },350);
+  });
+}
+document.addEventListener("click",function(event){
+  const control=event.target.closest("[data-history-target]");
+  if(!control)return;
+  event.preventDefault();
+  event.stopPropagation();
+  jumpHistory(control.getAttribute("data-history-target"));
+},true);
+
+function go(id,b){document.querySelectorAll(".page").forEach(x=>x.classList.remove("on"));document.getElementById(id).classList.add("on");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");window.scrollTo(0,0)}
+render();renderDocs();renderItineraryAttractionDocs();renderTodos();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
